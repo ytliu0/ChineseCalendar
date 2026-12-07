@@ -18,8 +18,8 @@ function init(lang) {
             year = parseInt(p.get('y'), 10);
         }
         if (isNaN(year) || year < -3500 || year > 3500) {
-        let d = new Date(); // current time from computer's clock
-        year = d.getFullYear();
+            let d = new Date(); // current time from computer's clock
+            year = d.getFullYear();
         }
         input.value = year;
 
@@ -31,9 +31,9 @@ function init(lang) {
             this.classList.toggle("active");
             let panel = this.nextElementSibling;
             if (panel.style.maxHeight){
-            panel.style.maxHeight = null;
+                panel.style.maxHeight = null;
             } else {
-            panel.style.maxHeight = panel.scrollHeight + "px";
+                panel.style.maxHeight = panel.scrollHeight + "px";
             } 
           }
         }
@@ -136,8 +136,10 @@ function addContent(lang, y, id, moon, sun) {
     //          from Jan 0 and L - 1441*floor(L/1441) is the 
     //          number of minutes from the midnight (UT1+8/UTC+8).
     txt = "<br />";
-    let app = ['<h2>Phases of the Moon</h2>', 
-              '<h2>月相</h2>', '<h2>月相</h2>'];
+    let ptz = primary_time_zone(y, moony, 1);
+    let tz = ptz.tz;
+    let app = ['<h2>Phases of the Moon</h2><p>Time zone: '+tz+'</p>', 
+              '<h2>月相</h2><p>時區: '+tz+'</p>', '<h2>月相</h2><p>时区: '+tz+'</p>'];
     txt += app[lang] + '<table>';
     txt += "<tr> <th>"+mpName[0]+"</th><th>"+mpName[1]+"</th><th>"+mpName[2]+"</th><th>"+mpName[3]+"</th></tr>";
     let ph = moony[0]; // First moon phase in the year
@@ -200,7 +202,7 @@ function addContent(lang, y, id, moon, sun) {
     for (i=1; i<moony.length; i++) {
         if (ph==0) { txt += "<tr>";}
         let eclipse = (ph==0 ? sol_eclipse:(ph==2 ? lun_eclipse:no_eclipse));
-        txt += addDateTime(y, moony[i], ndays, lang, eclipse);
+        txt += addDateTime(y, moony[i], ndays, lang, eclipse, ptz.transition);
         if (ph==3) { txt += "</tr>";}
         if (i == moony.length-1 && ph != 3) {
             txt += '<td colspan="'+(3-ph)+'"></td></tr>';
@@ -208,6 +210,12 @@ function addContent(lang, y, id, moon, sun) {
         ph = (ph + 1) % 4;
     }
     txt += "</table>";
+    if (ptz.transition) {
+        let message = ['<span style="color:red;">*</span> The projected |UT1 - UTC| is greater than 3600 seconds. Time zone has been switched to UT1+8.', 
+            '<span style="color:red;">*</span> 由於預推 |UT1 - UTC| 大於 3600 秒，時區轉為 UT1+8。',
+            '<span style="color:red;">*</span> 由于预推 |UT1 - UTC| 大于 3600 秒，时区转为 UT1+8。'];
+        txt += '<p>'+message[lang]+'</p>';
+    }
     
     // 24 solar terms
     // Data structure:
@@ -218,7 +226,11 @@ function addContent(lang, y, id, moon, sun) {
     // Each of them is an integer calculated in the same way as in the 
     // dates and times of the moon phases.
     txt += "<br />";
-    app = ['<h2>24 Solar Terms</h2>', '<h2>二十四節氣</h2>', '<h2>二十四节气</h2>'];
+    ptz = primary_time_zone(y, stermy, 0);
+    tz = ptz.tz;
+    app = ['<h2>24 Solar Terms</h2><p>Time zone: '+tz+'</p>', 
+            '<h2>二十四節氣</h2><p>時區: '+tz+'</p>', 
+            '<h2>二十四节气</h2><p>时区: '+tz+'</p>'];
     txt += app[lang]+'<table>';
     app = ['<tr><th>Solar Term</th><th>Time</th> <td>&nbsp;</td> <th>Solar Term</th> <th>Time</th></tr>', 
           '<tr><th>節氣</th><th>時刻</th> <td>&nbsp;</td> <th>節氣</th><th>時刻</th></tr>', 
@@ -229,7 +241,7 @@ function addContent(lang, y, id, moon, sun) {
             txt += "<tr>";
         }
         txt += "<td>"+stermName[i]+"</td>";
-        txt += addDateTime(y, stermy[i], ndays, lang, no_eclipse);
+        txt += addDateTime(y, stermy[i], ndays, lang, no_eclipse, ptz.transition);
         if (i % 2 == 0) {
             txt += "<td></td>";
         } else {
@@ -239,10 +251,16 @@ function addContent(lang, y, id, moon, sun) {
     // Two more solar terms: Z11 and J12 following J11
     txt += "<tr>";
     txt += "<td>"+stermName[0]+"</td>";
-    txt += addDateTime(y, stermy[24], ndays, lang, no_eclipse);
+    txt += addDateTime(y, stermy[24], ndays, lang, no_eclipse, ptz.transition);
     txt += "<td></td><td>"+stermName[1]+"</td>";
-    txt += addDateTime(y, stermy[25], ndays, lang, no_eclipse) + "</tr>";
+    txt += addDateTime(y, stermy[25], ndays, lang, no_eclipse, ptz.transition) + "</tr>";
     txt += "</table>";
+    if (ptz.transition) {
+        let message = ['<span style="color:red;">*</span> The projected |UT1 - UTC| is greater than 3600 seconds. Time zone has been switched to UT1+8.', 
+            '<span style="color:red;">*</span> 由於預推 |UT1 - UTC| 大於 3600 秒，時區轉為 UT1+8。',
+            '<span style="color:red;">*</span> 由于预推 |UT1 - UTC| 大于 3600 秒，时区转为 UT1+8。'];
+        txt += '<p>'+message[lang]+'</p>';
+    }
     document.getElementById(id+'content').innerHTML = txt;
 }
 
@@ -277,7 +295,7 @@ function ymd2(dayIn, ndays, lang) {
     return mmdd;
 }
 
-function addDateTime(y, m, ndays, lang, eclipse) {
+function addDateTime(y, m, ndays, lang, eclipse, transition, DE=441) {
     let txt = "<td>";
     let nday = ndays[1];
     let day = Math.floor(m/1441);
@@ -286,6 +304,15 @@ function addDateTime(y, m, ndays, lang, eclipse) {
     let mm = md - 60*hh;
     if (hh < 10) { hh = '0'+hh;}
     if (mm < 10) { mm = '0'+mm;}
+    let add_star = false;
+    if (transition) {
+        let jd0 = getJD(y-1, 12, 31); // JD of Jan 0 in year y at TT midnight
+        let T = ((jd0 - 2451545) - 1.0/3 + day + md/1440)/36525;
+        let DT = DeltaT(T, DE)*86400;
+        if (Math.abs(DT - 69.184) > 3600) {
+            add_star = true;
+        }
+    }
     if (day < 1) {
         txt += "(" + (y-1) + ") ";
         day += ndays[0];
@@ -296,6 +323,7 @@ function addDateTime(y, m, ndays, lang, eclipse) {
         nday = ndays[2];
     }
     txt += ymd2(day, nday, lang)+", "+hh+":"+mm;
+    if (add_star) { txt += '<span style="color:red;">*</span>';}
     txt += add_eclipse_link(y, m, eclipse, lang);
     return txt+"</td>";
 }
@@ -338,4 +366,37 @@ function add_eclipse_link(y, m, eclipse, lang) {
     });
     
     return txt;
+}
+
+// Determine the primary time zone of moon phases or solar terms
+// y: Julian/Gregorian year
+// arr: an array containing the moon phase/solar term data for the year
+// ind0: 1 if arr contains moon-phase data (the first moon phase is arr[1]), 
+//      0 if arr contains solar-term data (the first solar term is arr[0])
+function primary_time_zone(y, arr, ind0, DE=441) {
+    if (y < 1972) {
+        return {tz:'UT1+8', transition:false};
+    }
+    if (y < 2200) {
+        return {tz:'UTC+8', transition:false};
+    }
+    
+    let jd0 = getJD(y-1, 12, 31); // JD of Jan 0 in year y at TT midnight
+    let dd = Math.floor(arr[ind0]/1441);
+    let mm = arr[ind0] - 1441*dd;
+    let T = ((jd0 - 2451545) - 1.0/3 + dd + mm/1440)/36525;
+    let DT = DeltaT(T, DE)*86400;
+    if (Math.abs(DT - 69.184) > 3600) {
+        return {tz:'UT1+8', transition:false};
+    }
+
+    let tz = 'UTC+8', transition = false;
+    dd = Math.floor(arr.at(-1)/1441);
+    mm = arr.at(-1) - 1441*dd;
+    T = ((jd0 - 2451545) - 1.0/3 + dd + mm/1440)/36525;
+    DT = DeltaT(T, DE)*86400;
+    if (Math.abs(DT - 69.184) > 3600) {
+        transition = true;
+    }
+    return {tz:tz, transition:transition};
 }

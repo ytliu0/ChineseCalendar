@@ -26,7 +26,7 @@
 <p style="color:red;" id="err"></p>
     
 <hr />
-<p>Times are given for meridians of 120&deg;E (UT1+8 before 1972, UTC+8 from 1972 to the present year, projected UTC+8 for future years).</p>
+<p>Times are given for meridians of 120&deg;E: UT1+8 before 1972, UTC+8 from 1972 and after. As the leap second policy has been abolished, UTC is allowed to drift from UT1 up to 3600 seconds and UTC is effectively frozen to TT - 69.184 seconds in the next few centuries. When the projected |UT1 - UTC| is greater than 3600 seconds in the far future, the times of moon phases and solar terms on this page will be switched back to UT1+8.</p>
     
     
 <button class="accordion"><h2 id="ym1"></h2></button>
@@ -46,7 +46,7 @@
     
 <p>The phases of the Moon and 24 solar terms are defined using concepts in modern astronomy. The computation method is described in detail in <a href="docs/sunMoon.pdf">this pdf document</a>, but precession is calculated using the Vondr&#225;k et. al. precession model described in Section 7.2 of the document in order to cover long time span.</p>
     
-<p>Times are given to the nearest minute. For example, 14:23 means the one-minute time interval [14:22:30, 14:23:30). However, 00:00 and 24:00 are special &mdash; 00:00 means the 30-second time interval [0:00:00, 0:00:30) and 24:00 means the 30-second time interval [23:59:30, 24:00:00). The one-minute accuracy of the times of moon phases and solar terms is of no astronomical significance. As explained in the <a href="rules.html">Chinese calendar rules</a> page, the official document GB/T 33661-2017 requires, in calendar calculation, computing lunar conjunctions and solar terms to an accuracy of about one second (not including the unpublished leap seconds) in order to handle the rare situation in which a conjunction or a solar term occurs very close to midnight.</p>
+<p>Times are given to the nearest minute. For example, 14:23 means the one-minute time interval [14:22:30, 14:23:30). However, 00:00 and 24:00 are special &mdash; 00:00 means the 30-second time interval [0:00:00, 0:00:30) and 24:00 means the 30-second time interval [23:59:30, 24:00:00). The one-minute accuracy of the times of moon phases and solar terms is of no astronomical significance. As explained in the <a href="rules.html">Chinese calendar rules</a> page, the official document GB/T 33661-2017 requires, in calendar calculation, computing lunar conjunctions and solar terms to an accuracy of about one second in order to handle the rare situation in which a conjunction or a solar term occurs very close to midnight.</p>
     
 <p>Solar and lunar eclipses associated with the new moons and full moons are indicated with links to pages describing the eclipse circumstances. For more information about solar and lunar eclipses, visit my <a href="http://ytliu.epizy.com/eclipse/" target="_blank">Eight Millennia of Eclipses</a> website.</p>
     
@@ -54,9 +54,7 @@
     
 <p>You can enter the year using the URL query string "?y=[year]". For example, to show the year 1850, use the (relative) URL <a href="sunMoon.html?y=1850">sunMoon.html?y=1850</a>. This won't work if the y parameter in the query string is not a number or is outside the range [-3500, 3500].</p>
 
-<p>All data on this page are generated from pre-computed data through a lookup table, which is updated on a yearly basis to incorporate the most up-to-date leap second data. As leap seconds will be abolished before 2035, the updates will be much less frequent after 2035.</p>
-
-<p><b>Update:</b> Leap second will be abolished on May 20, 2027. UTC will be allowed to drift from UT1 by up to one hour, and won't need to be adjusted for at least several centuries.</p>
+<p>All data on this page are generated from pre-computed data through a lookup table, which is updated on a regular basis. As leap seconds have been abolished, the updates are now much less frequent. Updates will involve refined estimates of &Delta;T (= TT - UT1), which won't affect the data from recent centuries (~1800) to few centuries in the future.</p>
     
 <br /><br />
  

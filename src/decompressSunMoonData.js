@@ -301,13 +301,49 @@ function DeltaT_spline_y(y, dalpha) {
 
 // This function returns TT - UTC for years from 1972 to present year (or present years + 2 years), 
 // TT - UT1 before 1972 and projected TT-UTC for future years.
-function DeltaT(T, DE) {
+function DeltaT2026(T, DE) {
     let jd = 36525*T + 2451545;
     if (jd > 2461771.5 || jd < 2441317.5) {
         // Use leap second data for years between 1972 to 2027
         let y = (jd >= 2299160.5 ? (jd - 2451544.5)/365.2425 + 2000:(jd + 0.5)/365.25 - 4712);
         let dalpha = (DE==441 || DE==440 ? -0.116:0);
         return DeltaT_spline_y(y, dalpha)/86400;
+    }
+    
+    // Leap second JD's
+    let jd_leaps = [2457754.5, 2457204.5, 2456109.5, 2454832.5,
+                     2453736.5, 2451179.5, 2450630.5, 2450083.5,
+                     2449534.5, 2449169.5, 2448804.5, 2448257.5,
+                     2447892.5, 2447161.5, 2446247.5, 2445516.5,
+                     2445151.5, 2444786.5, 2444239.5, 2443874.5,
+                     2443509.5, 2443144.5, 2442778.5, 2442413.5,
+                     2442048.5, 2441683.5, 2441499.5, 2441133.5];
+    let n = jd_leaps.length;
+    let DT = 42.184;
+    for (let i=0; i<n; i++) {
+        if (jd > jd_leaps[i]) {
+            DT += n-i-1;
+            break;
+        }
+    }
+    return DT/86400;
+}
+
+// This function returns TT - UTC for years from 1972 to far future, 
+// TT - UT1 before 1972 and projected TT-UTC for future years.
+// For future years, if |TT - UT1 - 69.184| > 3600 s, return TT - UT1
+function DeltaT(T, DE) {
+    let jd = 36525*T + 2451545;
+    let jd_up = 2524958.5; // 2200-Jan-01
+    if (jd > jd_up || jd < 2441317.5) {
+        let y = (jd >= 2299160.5 ? (jd - 2451544.5)/365.2425 + 2000:(jd + 0.5)/365.25 - 4712);
+        let dalpha = (DE==441 || DE==440 ? -0.116:0);
+        let DT = DeltaT_spline_y(y, dalpha);
+        if (jd > jd_up && Math.abs(DT - 69.184) < 3600) {
+            // UTC is frozen to TT - 69.184 s after the abolition of leap seconds
+            DT = 69.184;
+        }
+        return DT/86400;
     }
     
     // Leap second JD's

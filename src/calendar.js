@@ -1038,13 +1038,13 @@ function addChineseDate(y, m, d, lang, langVars, calVars, firstMonth) {
         d1 = d1.slice(-2);
         if (cmIsFirstMonth && cd==1) {
             txt = '<p style="color:red;"><b>'+m1+'-'+d1;
-            warn = newMoonCloseToMidnight(y,cm);
-            if (warn==1) txt += '<sup>*</sup>';
+            //warn = newMoonCloseToMidnight(y,cm);
+            //if (warn==1) txt += '<sup>*</sup>';
             txt += '</b></p>';
         } else if (cd==1) {
             txt ='<p style="color:brown;"><b>'+m1+'-'+d1;
-            warn = newMoonCloseToMidnight(y,cm);
-            if (warn==1) txt += '<sup>*</sup>';
+            //warn = newMoonCloseToMidnight(y,cm);
+            //if (warn==1) txt += '<sup>*</sup>';
             txt += '</b></p>';
         } else {
             txt = '<p>'+m1+'-'+d1+'</p>';
@@ -1078,13 +1078,13 @@ function addChineseDate(y, m, d, lang, langVars, calVars, firstMonth) {
         }
        if (cmIsFirstMonth && cd==1) {
            txt = '<p style="color:red;"><b>'+m1;
-           warn = newMoonCloseToMidnight(y,cm);
-           if (warn==1) txt += '<sup>*</sup>';
+           //warn = newMoonCloseToMidnight(y,cm);
+           //if (warn==1) txt += '<sup>*</sup>';
            txt += '</b></p>';
        } else if (cd==1) {
            txt = '<p style="color:brown;"><b>'+m1;
-           warn = newMoonCloseToMidnight(y,cm);
-           if (warn==1) txt += '<sup>*</sup>';
+           //warn = newMoonCloseToMidnight(y,cm);
+           //if (warn==1) txt += '<sup>*</sup>';
            txt += '</b></p>';
        } else if (dd==1) {
            txt = '<p>'+m1+langVars.date_numChi[cd-1]+'</p>';
@@ -1500,10 +1500,11 @@ function warningMessage(y, m, lang, langVars) {
         return calendarNotes1912_1979(y, m, lang);
     }
 
+    // This is no longer necessary as leap seconds have been abolished.
     // After 2050
-    if (y > 2050) {
-        return calendarNotesAfter2050(y, m, lang, langVars);
-    }
+    //if (y > 2050) {
+    //    return calendarNotesAfter2050(y, m, lang, langVars);
+    //}
  
     return warn;
 }
